@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LEERSTELLE — ZENTRALARCHIV</title>
+<style>
+  :root{
+    --paper:#EAE9E3;
+    --panel:#E1E0D9;
+    --ink:#1B1B1D;
+    --ink-soft:#55554F;
+    --ink-faint:#8E8D85;
+    --rule:#C4C3BB;
+    --rule-strong:#A9A8A0;
+    --stamp:#7E342A;
+    --mono: ui-monospace,"SFMono-Regular","Menlo","Consolas","Liberation Mono","DejaVu Sans Mono",monospace;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:var(--mono);
+    font-size:15px;
+    line-height:1.75;
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+    /* very faint paper unevenness, no image */
+    background-image:
+      repeating-linear-gradient(180deg, rgba(0,0,0,0.012) 0 2px, transparent 2px 4px);
+  }
+  a{color:inherit;text-decoration:none;}
+  a:focus-visible,button:focus-visible{
+    outline:2px solid var(--ink);
+    outline-offset:3px;
+  }
+
+  /* ---------- frame ---------- */
+  .frame{max-width:760px;margin:0 auto;padding:0 28px;}
+  .topbar{
+    display:flex;justify-content:space-between;align-items:baseline;
+    padding:22px 0 16px;
+    border-bottom:1px solid var(--rule);
+    font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--ink-soft);
+  }
+  .topbar a:hover{color:var(--ink);}
+  .topbar .ref{color:var(--ink-faint);}
+
+  main{padding:0 0 64px;min-height:62vh;}
+  .view{display:none;}
+  .view.active{display:block;animation:fade .5s ease both;}
+  @keyframes fade{from{opacity:0;}to{opacity:1;}}
+
+  /* ---------- stamp ---------- */
+  .stamp{
+    display:inline-block;
+    border:2px solid var(--stamp);
+    color:var(--stamp);
+    padding:10px 16px 8px;
+    text-transform:uppercase;
+    transform:rotate(-4deg);
+    opacity:.82;
+    mix-blend-mode:multiply;
+    line-height:1.1;
+  }
+  .stamp .mark{font-size:20px;letter-spacing:.06em;font-weight:700;}
+  .stamp .sub{
+    display:block;margin-top:4px;font-size:8.5px;letter-spacing:.34em;
+    border-top:1px solid var(--stamp);padding-top:4px;
+  }
+
+  /* ---------- landing ---------- */
+  .landing{
+    min-height:66vh;display:flex;flex-direction:column;justify-content:center;
+    padding:80px 0;
+  }
+  .landing .desig{
+    font-size:11px;letter-spacing:.32em;text-transform:uppercase;color:var(--ink-soft);
+    margin-bottom:48px;
+  }
+  .landing .stampwrap{margin:0 0 64px;}
+  .enter{
+    font-size:12px;letter-spacing:.3em;text-transform:uppercase;
+    border-bottom:1px solid var(--ink);padding-bottom:3px;color:var(--ink);
+  }
+  .enter:hover{color:var(--stamp);border-color:var(--stamp);}
+  .credo{
+    margin-top:auto;padding-top:80px;
+    font-size:12.5px;color:var(--ink-soft);line-height:2;max-width:34ch;
+  }
+
+  /* ---------- section heads ---------- */
+  .eyebrow{
+    font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:var(--ink-soft);
+    margin:40px 0 4px;
+  }
+  h1.bestand{
+    font-size:13px;letter-spacing:.28em;text-transform:uppercase;font-weight:700;
+    margin:0 0 28px;padding-bottom:18px;border-bottom:1px solid var(--rule-strong);
+  }
+  .countline{
+    display:flex;gap:32px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--ink-faint);margin:-14px 0 30px;
+  }
+  .countline b{color:var(--ink-soft);font-weight:400;}
+
+  /* ---------- index ledger ---------- */
+  .ledger{width:100%;border-collapse:collapse;font-size:13px;}
+  .ledger th{
+    text-align:left;font-weight:400;font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;
+    color:var(--ink-faint);border-bottom:1px solid var(--rule-strong);
+    padding:0 12px 10px 0;
+  }
+  .ledger td{
+    padding:13px 12px 13px 0;border-bottom:1px solid var(--rule);
+    vertical-align:baseline;
+  }
+  .ledger td.num{color:var(--ink-soft);white-space:nowrap;letter-spacing:.08em;width:1%;}
+  .ledger tr.sealed td{color:var(--ink-faint);}
+  .ledger tr.sealed .title{font-style:normal;}
+  .ledger tr.open:hover{background:var(--panel);}
+  .ledger tr.open td{cursor:pointer;}
+  .ledger .title{letter-spacing:.04em;}
+  .ledger tr.open .title{text-transform:uppercase;}
+  .ledger .status{
+    text-align:right;white-space:nowrap;font-size:10.5px;letter-spacing:.18em;
+    text-transform:uppercase;color:var(--ink-faint);width:1%;
+  }
+  .ledger tr.open .status{color:var(--stamp);}
+
+  /* ---------- akte ---------- */
+  .akte-head{position:relative;padding-top:14px;}
+  .akte-stamp{
+    position:absolute;top:8px;right:-6px;
+  }
+  .akte-stamp .stamp{transform:rotate(5deg);opacity:.8;}
+  .akte-title{
+    font-size:30px;letter-spacing:.16em;text-transform:uppercase;font-weight:700;
+    margin:18px 0 0;line-height:1.1;
+  }
+  .meta{
+    margin:34px 0 0;border-top:1px solid var(--rule-strong);
+  }
+  .meta dl{margin:0;display:grid;grid-template-columns:170px 1fr;}
+  .meta dt{
+    padding:11px 0;border-bottom:1px solid var(--rule);
+    font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-soft);
+  }
+  .meta dd{
+    margin:0;padding:11px 0;border-bottom:1px solid var(--rule);
+    font-size:13px;letter-spacing:.04em;
+  }
+  .meta dd.empty{color:var(--ink-faint);}
+  .meta dd a{color:var(--stamp);border-bottom:1px solid var(--stamp);padding-bottom:1px;}
+
+  .doc{margin:52px 0 0;max-width:60ch;}
+  .doc p{margin:0 0 22px;}
+  .doc .tick{letter-spacing:.5em;color:var(--ink-soft);}
+  .doc hr{
+    border:0;border-top:1px solid var(--rule);
+    width:60px;margin:34px 0;
+  }
+  .doc .lead{margin-top:0;}
+
+  .backline{
+    margin:56px 0 0;padding-top:20px;border-top:1px solid var(--rule);
+    font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--ink-soft);
+  }
+  .backline a:hover{color:var(--stamp);}
+
+  /* ---------- sealed ---------- */
+  .sealed-body{
+    margin:52px 0;padding:60px 24px;text-align:center;
+    border:1px dashed var(--rule-strong);color:var(--ink-faint);
+    font-size:12px;letter-spacing:.26em;text-transform:uppercase;line-height:2.4;
+  }
+
+  /* ---------- legal (out of universe) ---------- */
+  .legal h2{font-size:14px;letter-spacing:.12em;text-transform:uppercase;margin:40px 0 12px;}
+  .legal p{font-size:13px;color:var(--ink-soft);max-width:60ch;}
+  .legal .seam{
+    font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--ink-faint);
+    border-bottom:1px solid var(--rule);padding-bottom:14px;margin-bottom:6px;
+  }
+
+  /* ---------- footer ---------- */
+  footer{
+    border-top:1px solid var(--rule);padding:22px 0 40px;
+    display:flex;justify-content:space-between;flex-wrap:wrap;gap:14px;
+    font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-faint);
+  }
+  footer a:hover{color:var(--ink-soft);}
+
+  /* ---------- responsive ---------- */
+  @media (max-width:600px){
+    body{font-size:14px;}
+    .frame{padding:0 20px;}
+    .akte-title{font-size:23px;letter-spacing:.1em;}
+    .akte-stamp{position:static;margin:24px 0 0;}
+    .akte-stamp .stamp{transform:rotate(-3deg);}
+    .meta dl{grid-template-columns:1fr;}
+    .meta dt{border-bottom:0;padding-bottom:0;}
+    .meta dd{padding-top:3px;}
+    .countline{flex-direction:column;gap:6px;}
+    .ledger .status{letter-spacing:.1em;}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .view.active{animation:none;}
+  }
+</style>
+</head>
+<body>
+<div class="frame">
+
+  <div class="topbar">
+    <a href="#landing" aria-label="Zur Eingangsseite">Leerstelle — Zentralarchiv</a>
+    <span class="ref">Az. LS&#8202;/&#8202;0000&#8202;–&#8202;∅</span>
+  </div>
+
+  <main id="main" tabindex="-1">
+
+    <!-- LANDING -->
+    <section id="landing" class="view landing" aria-labelledby="d-desig">
+      <p class="desig" id="d-desig">Bestandsverzeichnis · norddeutscher Raum · Eingang fortlaufend</p>
+      <div class="stampwrap">
+        <span class="stamp">
+          <span class="mark">LeeR_Stelle</span>
+          <span class="sub">Archiv · Eingang</span>
+        </span>
+      </div>
+      <p><a class="enter" href="#archiv">Archiv betreten</a></p>
+      <p class="credo">
+        Alle Orte sind echt.<br>
+        Alle Akten sind Fiktion.<br>
+        Der Unterschied wird mit der Zeit kleiner.
+      </p>
+    </section>
+
+    <!-- INDEX -->
+    <section id="archiv" class="view" aria-labelledby="d-bestand">
+      <p class="eyebrow">Verzeichnis</p>
+      <h1 class="bestand" id="d-bestand">Bestand</h1>
+      <div class="countline">
+        <span>Verzeichnet <b>0014</b></span>
+        <span>Freigegeben <b>0001</b></span>
+        <span>Verschollen <b>0003</b></span>
+      </div>
+      <table class="ledger">
+        <thead>
+          <tr><th>Akte</th><th>Bezeichnung</th><th style="text-align:right;">Status</th></tr>
+        </thead>
+        <tbody>
+          <tr class="sealed"><td class="num">0001</td><td class="title">[entfernt]</td><td class="status">nicht freigegeben</td></tr>
+          <tr class="sealed"><td class="num">0002</td><td class="title">Aufräumen</td><td class="status">gesperrt</td></tr>
+          <tr class="sealed"><td class="num">0003</td><td class="title">B&#8202;51 · Graben</td><td class="status">verschollen</td></tr>
+          <tr class="sealed"><td class="num">0004</td><td class="title">[entfernt]</td><td class="status">nicht freigegeben</td></tr>
+          <tr class="sealed"><td class="num">0005</td><td class="title">8.7.1964</td><td class="status">verschollen</td></tr>
+          <tr class="open" data-akte="0007" tabindex="0" role="link" aria-label="Akte 0007, Die Unruh, lesbar">
+            <td class="num">0007</td><td class="title">Die Unruh</td><td class="status">lesbar</td></tr>
+          <tr class="sealed"><td class="num">0009</td><td class="title">[entfernt]</td><td class="status">nicht freigegeben</td></tr>
+          <tr class="sealed"><td class="num">0011</td><td class="title">Geräusch ohne Quelle</td><td class="status">nicht freigegeben</td></tr>
+          <tr class="sealed"><td class="num">0013</td><td class="title">[entfernt]</td><td class="status">verschollen</td></tr>
+          <tr class="sealed"><td class="num">&nbsp;—&nbsp;</td><td class="title">&nbsp;</td><td class="status">&nbsp;</td></tr>
+        </tbody>
+      </table>
+      <p class="backline"><a href="#landing">&#8592; zurück</a></p>
+    </section>
+
+    <!-- AKTE 0007 -->
+    <section id="akte-0007" class="view" aria-labelledby="d-title">
+      <div class="akte-head">
+        <div class="akte-stamp"><span class="stamp"><span class="mark">LeeR_Stelle</span><span class="sub">Eingang · 0007</span></span></div>
+        <p class="eyebrow">Akte 0007</p>
+        <h2 class="akte-title" id="d-title">Die Unruh</h2>
+      </div>
+
+      <div class="meta">
+        <dl>
+          <dt>Akte</dt><dd>0007</dd>
+          <dt>Titel</dt><dd>Die Unruh</dd>
+          <dt>Ort</dt><dd>Stuttgart-West</dd>
+          <dt>Zeitraum</dt><dd class="empty">nicht bestimmbar</dd>
+          <dt>Eingang</dt><dd class="empty">—</dd>
+          <dt>Zeuge</dt><dd class="empty">[keine Angabe]</dd>
+          <dt>Status</dt><dd>nicht abgeschlossen</dd>
+          <dt>Querverweis</dt><dd><a href="#akte-sperre">Akte 0011 · Geräusch ohne Quelle</a></dd>
+          <dt>Unterzeichner</dt><dd class="empty">—</dd>
+        </dl>
+      </div>
+
+      <div class="doc">
+        <p class="lead">Sie steht im Fenster.</p>
+        <p>Vierter Stock, die Straße unten nass und leer. Ihre Silhouette steht schwarz vor der Stadt. In der rechten Hand hält sie ein Messer, das zweitgrößte aus dem Holzblock in der Küche, das man eigentlich für Brot nimmt. Über ihre Finger läuft Blut, dünn, läuft die Klinge hinunter und sammelt sich an der Spitze. Ein Tropfen fällt. Dann der nächste. Sie sieht nicht auf ihre Hand. Sie sieht hinaus, weit, als dächte sie an etwas.</p>
+        <p>Vielleicht denkt sie an nichts.</p>
+        <p>Hinter ihr, im dunklen Zimmer, geht eine Uhr.</p>
+        <p class="tick">Tick. Tick. Tick.</p>
+        <hr>
+        <p>Vier Stunden vorher steht sie vor einem anderen Spiegel.</p>
+        <p>Das Kleid ist dunkelgrün, fast schwarz, mit einem winzigen Riss im Saum, den niemand sieht, solange sie steht. Sie dreht sich einmal. Sie gefällt sich. Christine sitzt auf dem Bett, trinkt schon aus der Flasche, lacht über etwas auf ihrem Telefon und sagt, beeil dich. Anna beeilt sich nicht.</p>
+        <p>Sie sucht an diesem Abend nichts Bestimmtes. Keine Liebe, das am wenigsten. Eher das Gegenteil von Liebe, ohne dass sie ein Wort dafür hätte. Sie will, dass der Abend etwas zerbricht. Sie weiß nicht, was. Sie weiß nur, dass dieses Gefühl wieder da ist, leise, hinter den Augen, wie immer, wenn es lange ruhig war.</p>
+        <p>Sie hat es immer im Griff gehabt. Solange sie denken kann.</p>
+        <hr>
+        <p>Der Club heißt irgendwas mit einer Zahl. Es ist zu warm, zu voll, die Musik ist gut genug, um nicht zuzuhören. Michael spricht sie an, als sie an der Bar warten. Jura, sagt er. Drittes Semester. Er sagt es so, dass es nicht wie Angeben klingt, sondern wie etwas, das ihm fast peinlich ist. Er sieht gut aus. Er ist witzig. Er hört zu, oder tut so, was an einem solchen Abend dasselbe ist.</p>
+        <p>Sein Freund heißt Joachim, lacht laut, kauft eine Runde und ist nach einer halben Stunde verschwunden, irgendeine Nachricht, irgendeine Frau, irgendwo anders. Christine tanzt. Michael bleibt. Michael holt die nächsten Getränke und stellt ihr Glas vor sie hin, und sie merkt nicht, dass er es eine Sekunde zu lange in der Hand gehalten hat.</p>
+        <p>Später schmeckt das Glas am Rand ein wenig nach Metall. Sie denkt, das ist der Gin. Sie denkt nicht lange darüber nach.</p>
+        <p>Michael lächelt und redet weiter, und er ahnt nicht, was er gerade getan hat. Er hält sich für vorsichtig. Er hält sich für klug. Er rechnet damit, dass sie müde wird, und sie wird müde.</p>
+        <hr>
+        <p>Der Raum kippt langsam zur Seite, wie ein Schiff. Die Gesichter werden weich. Christine ist nicht mehr da, oder Anna findet sie nicht, das ist jetzt dasselbe. Sie will hinaus. Sie schafft es bis in eine Seitengasse, der Boden kommt ihr entgegen, kühl und nass, und das Letzte, was sie klar hört, ist nicht die Musik und nicht ihr eigener Name, den jemand ruft.</p>
+        <p>Es ist ein Ticken.</p>
+        <p>Gleichmäßig, hart, viel zu nah. Als säße eine Uhr in ihrem Kopf und ginge. Es kriecht hinter die Stirn, setzt sich fest, drückt von innen gegen den Knochen. Tick. Tick. Sie denkt noch, das ergibt keinen Sinn, hier ist keine Uhr.</p>
+        <p>Dann ist Anna weg.</p>
+        <hr>
+        <p>Michael trägt sie zum Uber, und für den Fahrer sieht es aus wie ein Mann, der seine betrunkene Freundin nach Hause bringt. Er ist freundlich. Er ist geduldig. In seiner Wohnung legt er sie aufs Bett, zieht ihr die Schuhe aus, fast zärtlich, weil er sich gern als jemanden sieht, der zärtlich ist.</p>
+        <p>An der Wand hängt eine alte Pendeluhr. Dunkles Holz, ein Glasfenster, hinter dem die Unruh läuft, das kleine Rad, das nie stillsteht und an dem die ganze Mechanik hängt. Sie war von seiner Großmutter. Sie geht vier Minuten falsch, und er hat nie verstanden, warum sie sich nicht einstellen lässt.</p>
+        <p>Sie geht jetzt.</p>
+        <p class="tick">Tick. Tick. Tick.</p>
+        <p>Er denkt, sie schläft. Er denkt, er hat alle Zeit der Welt.</p>
+        <p>Er weiß nicht, dass etwas in dieser Frau immer festgehalten worden ist. Von ihr selbst. Mit aller Kraft, jeden Tag, so lange, dass sie es nicht mehr als Anstrengung empfindet, nur als das normale Gewicht, das man eben trägt. Er weiß nicht, dass er gerade die Hand gelöst hat, die es hielt.</p>
+        <p>Zum ersten Mal ist niemand mehr da, der es hält.</p>
+        <hr>
+        <p>Was die Augen aufschlägt, ist nicht müde.</p>
+        <p>Es ist nicht wütend. Das ist das, was später niemand begreift, der die Wohnung sieht — dass dabei keine Wut war. Wut wäre menschlich gewesen. Wut hätte einen Grund gehabt, hätte mit Michael zu tun gehabt, mit dem Glas, mit der Gasse. Aber das, was sich aufrichtet, sieht ihn kaum an. Er ist kein Täter mehr und kein Mann. Er ist etwas, das im Weg steht. Möbel.</p>
+        <p>Es ist kalt und vollkommen ruhig und sehr, sehr leer, und es steht auf.</p>
+        <p>Die Uhr geht weiter.</p>
+        <hr>
+        <p>Sie steht im Fenster.</p>
+        <p>Vierter Stock, die Straße unten nass und leer. Das Blut an ihrer Hand wird langsam kühl. Auf dem Boden hinter ihr ist mehr davon, als ein Mensch fasst — die Polizei wird das später nicht in den Bericht schreiben, weil es sich nicht erklären lässt und ein Bericht Dinge braucht, die sich erklären lassen.</p>
+        <p>Anna ist wieder da. Sie weiß das, so wie man nach einem Schlaf weiß, dass man geschlafen hat, ohne sich an den Schlaf zu erinnern. Sie spürt keine Angst. Sie sucht in sich nach etwas, das Angst sein könnte, und findet die Stelle leer. Sie findet überhaupt sehr wenig.</p>
+        <p>Sie wartet, dass das Gefühl kommt, das kommen müsste.</p>
+        <p>Es kommt nicht.</p>
+        <p>Hinter ihr, an der Wand, geht die Uhr. Tick. Tick. Tick. Gleichmäßig, hart, viel zu nah.</p>
+        <p>Erst als es hell wird, sieht sie, dass an keiner Wand des Zimmers eine Uhr hängt.</p>
+      </div>
+
+      <p class="backline"><a href="#archiv">&#8592; zum Bestand</a></p>
+    </section>
+
+    <!-- SEALED FILE -->
+    <section id="akte-sperre" class="view" aria-labelledby="d-sperre">
+      <p class="eyebrow">Akte 0011</p>
+      <h2 class="akte-title" id="d-sperre">Geräusch ohne Quelle</h2>
+      <div class="meta">
+        <dl>
+          <dt>Akte</dt><dd>0011</dd>
+          <dt>Status</dt><dd>nicht freigegeben</dd>
+          <dt>Unterzeichner</dt><dd class="empty">—</dd>
+        </dl>
+      </div>
+      <div class="sealed-body">
+        Diese Akte ist nicht freigegeben.<br>
+        Der Zugang wird nicht erklärt.
+      </div>
+      <p class="backline"><a href="#akte-0007">&#8592; zurück</a></p>
+    </section>
+
+    <!-- IMPRESSUM (out of universe) -->
+    <section id="impressum" class="view legal" aria-labelledby="d-imp">
+      <p class="seam">Diese Seite verlässt das Archiv.</p>
+      <h2 id="d-imp">Impressum</h2>
+      <p>Angaben gemäß § 5 DDG.<br>
+        [Name]<br>[Anschrift]<br>[Kontakt]<br><br>
+        Verantwortlich für den Inhalt: [Name]. Leerstelle ist ein fiktionales Werk; alle Akten sind erfunden, Orte können real sein.</p>
+      <p class="backline"><a href="#landing">&#8592; zurück</a></p>
+    </section>
+
+    <!-- DATENSCHUTZ (out of universe) -->
+    <section id="datenschutz" class="view legal" aria-labelledby="d-dat">
+      <p class="seam">Diese Seite verlässt das Archiv.</p>
+      <h2 id="d-dat">Datenschutzerklärung</h2>
+      <p>Diese Website ist statisch und erhebt keine personenbezogenen Daten über Formulare. [Hosting-Anbieter, Server-Logs, Cookies, Kontakt ergänzen.]</p>
+      <p class="backline"><a href="#landing">&#8592; zurück</a></p>
+    </section>
+
+  </main>
+
+  <footer>
+    <span>LeeR_Stelle · Zentralarchiv</span>
+    <span>
+      <a href="#impressum">Impressum</a> ·
+      <a href="#datenschutz">Datenschutz</a>
+    </span>
+  </footer>
+
+</div>
+
+<script>
+  var views = Array.prototype.slice.call(document.querySelectorAll('.view'));
+  function route(){
+    var id = (location.hash || '#landing').slice(1);
+    var target = document.getElementById(id) || document.getElementById('landing');
+    views.forEach(function(v){ v.classList.toggle('active', v === target); });
+    // move focus to content for keyboard/screen-reader users, but not on first load
+    if(location.hash){
+      var main = document.getElementById('main');
+      main.focus({preventScroll:true});
+      window.scrollTo(0,0);
+    }
+  }
+  // open ledger rows (click + keyboard)
+  document.querySelectorAll('.ledger tr.open').forEach(function(row){
+    function go(){ location.hash = '#akte-' + row.getAttribute('data-akte'); }
+    row.addEventListener('click', go);
+    row.addEventListener('keydown', function(e){
+      if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); go(); }
+    });
+  });
+  window.addEventListener('hashchange', route);
+  route();
+</script>
+</body>
+</html>
